@@ -5,7 +5,6 @@
 /captures
 .externalNativeBuild
 .cxx
-local.properties
 /.idea/
 .kotlin/
 **/build/
@@ -15,3 +14,4 @@ local.properties
 *.keystore
 keystore.properties
 .env
+

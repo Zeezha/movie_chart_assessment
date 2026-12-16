@@ -3,6 +3,7 @@ package id.com.faiz.moviechart.presentation.genre
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import id.com.faiz.moviechart.BuildConfig
 import id.com.faiz.moviechart.domain.model.Genre
 import id.com.faiz.moviechart.domain.usecase.GetGenres
 import id.com.faiz.moviechart.presentation.common.UiState
@@ -18,6 +19,12 @@ class GenreViewModel @Inject constructor(private val getGenres: GetGenres) : Vie
     val state = _state.asStateFlow()
     init { load() }
     fun load() = viewModelScope.launch {
+        if (BuildConfig.TMDB_READ_ACCESS_TOKEN.isBlank()) {
+            _state.value = UiState.Error(
+                "Isi TMDB_READ_ACCESS_TOKEN di local.properties, lalu build ulang aplikasi."
+            )
+            return@launch
+        }
         _state.value = UiState.Loading
         _state.value = getGenres().fold({ UiState.Success(it) }, { UiState.Error(it.readableMessage()) })
     }

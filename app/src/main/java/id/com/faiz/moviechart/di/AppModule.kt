@@ -23,19 +23,11 @@ object NetworkModule {
     fun provideOkHttpClient(): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor { chain ->
-                val originalRequest = chain.request()
-
-                val request = originalRequest.newBuilder()
+                val request = chain.request().newBuilder()
                     .header("Accept", "application/json")
-                when {
-                    BuildConfig.TMDB_READ_ACCESS_TOKEN.isNotBlank() ->
-                        request.header("Authorization", "Bearer ${BuildConfig.TMDB_READ_ACCESS_TOKEN}")
-                    BuildConfig.TMDB_API_KEY.isNotBlank() ->
-                        request.url(originalRequest.url.newBuilder()
-                            .addQueryParameter("api_key", BuildConfig.TMDB_API_KEY)
-                            .build())
-                }
-                chain.proceed(request.build())
+                    .header("Authorization", "Bearer ${BuildConfig.TMDB_READ_ACCESS_TOKEN}")
+                    .build()
+                chain.proceed(request)
             }
             .build()
     }
